@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ServiceType {
+  HAIRCUT
+  BEARD
+  COMBO
+}
+
+model Customer {
+  id        String        @id @default(cuid())
+  name      String
+  phone     String        @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  appointments Appointment[]
+}
+
+model Appointment {
+  id          String      @id @default(cuid())
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  customerId  String
+  service     ServiceType
+  datetime    DateTime
+  durationMin Int
+  status      String
+  notes       String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([datetime])
+  @@unique([datetime, service])
+}
